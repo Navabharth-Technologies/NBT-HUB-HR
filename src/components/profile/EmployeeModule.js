@@ -542,8 +542,7 @@ export default function EmployeeModule() {
                   </div>
                 </div>
 
-                {/* HR Read-Only Access Status for Resigned Employees */}
-                {activeTab === 'resigned' && (
+                {/* HR Read-Only Access Status for Active & Resigned Employees */}
                   <div
                     onClick={(e) => e.stopPropagation()}
                     style={{
@@ -574,7 +573,6 @@ export default function EmployeeModule() {
                       </span>
                     </div>
                   </div>
-                )}
 
                 {isSelected && (
                   <div
