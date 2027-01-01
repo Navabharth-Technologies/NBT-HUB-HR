@@ -37,14 +37,6 @@ import autoTable from 'jspdf-autotable';
 import { API_ENDPOINTS } from '../../config';
 import './Dashboard.css';
 
-// Canonical Lists as specifically defined:
-// Active (11): Aishwarya, Santosh Dodda, Shobha, Namith, Rakesh, Ashwini, Bhoomika, Supriya, Deekshitha, Tejaswini, Sahana
-const ACTIVE_EMPLOYEE_IDS = ['20254', '20253', '20255', '20258', '202512', '202521', '202523', '202520', '202511', '202517', '202516'];
-
-// Resigned (8 confirmed, Akil & Sonu pending HR/Admin confirmation):
-// Anuprasad, Vishalakshi, Rakshitha, Varun, Faraz, Imsha, Shubha, Ramya
-const RESIGNED_EMPLOYEE_IDS = ['202510', '20256', '202518', '202513', '20257', '20259', '202525', '202524'];
-
 export default function EmployeeModule() {
   const navigate = useNavigate();
   const { user } = useAuth();
@@ -170,25 +162,17 @@ export default function EmployeeModule() {
     fetchEmployees();
   }, [user]);
 
-  // Separate employees into Active and Resigned lists
+  // Separate employees into Active and Resigned lists strictly by employment status
   const activeEmployeesList = employees.filter(emp => {
     const s = String(emp.status || '').toLowerCase().trim();
     if (s === 'active') return true;
     if (s === 'resigned' || s === 'inactive' || s === 'relieved' || s === 'terminated' || s === 'former') return false;
-    const empId = String(emp.id || emp.employee_id || emp.EmpID || '').trim();
-    if (ACTIVE_EMPLOYEE_IDS.includes(empId)) return true;
-    if (RESIGNED_EMPLOYEE_IDS.includes(empId)) return false;
     return true;
   });
 
   const resignedEmployeesList = employees.filter(emp => {
     const s = String(emp.status || '').toLowerCase().trim();
-    if (s === 'resigned' || s === 'inactive' || s === 'relieved' || s === 'terminated' || s === 'former') return true;
-    if (s === 'active') return false;
-    const empId = String(emp.id || emp.employee_id || emp.EmpID || '').trim();
-    if (RESIGNED_EMPLOYEE_IDS.includes(empId)) return true;
-    if (ACTIVE_EMPLOYEE_IDS.includes(empId)) return false;
-    return false;
+    return s === 'resigned' || s === 'inactive' || s === 'relieved' || s === 'terminated' || s === 'former';
   });
 
   const currentCategoryList = activeTab === 'active' ? activeEmployeesList : resignedEmployeesList;
