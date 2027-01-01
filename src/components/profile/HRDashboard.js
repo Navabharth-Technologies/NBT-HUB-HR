@@ -113,14 +113,20 @@ export default function HRDashboard() {
     const userLookup = {};
 
     try {
-      // 1. Fetch Total Users and create lookup for name resolution (DO THIS FIRST)
-      const usersRes = await fetch(API_ENDPOINTS.USERS, {
+      // 1. Fetch Total Users (same source as Active Employees list) and create lookup for name resolution
+      const usersRes = await fetch(`${API_ENDPOINTS.USERS}?include_inactive=true`, {
         headers: { 'Authorization': `Bearer ${user.token}` }
       });
       if (usersRes.ok) {
         const uData = await usersRes.json();
         const rawUsers = Array.isArray(uData) ? uData : (uData?.data || []);
-        const allParsedUsers = rawUsers.filter(u => String(u.employee_id || u.id || u.empId || '').trim() !== '20250');
+        const uniqueMap = new Map();
+        rawUsers.forEach(u => {
+          const uid = String(u.employee_id || u.id || u.empId || u.EmpID || '').trim();
+          if (!uid || uid === '20250' || uniqueMap.has(uid)) return;
+          uniqueMap.set(uid, u);
+        });
+        const allParsedUsers = Array.from(uniqueMap.values());
 
         allParsedUsers.forEach(u => {
           const uid = String(u.id || u.empId || u.employee_id || '').trim();
@@ -128,7 +134,13 @@ export default function HRDashboard() {
         });
 
         currentUsers = filterActiveEmployees(allParsedUsers);
-        setEmployeesCount(currentUsers.length);
+        const activeEmploymentUsers = allParsedUsers.filter(u => {
+          const s = String(u.status || '').toLowerCase().trim();
+          if (s === 'active') return true;
+          if (s === 'resigned' || s === 'inactive' || s === 'relieved' || s === 'terminated' || s === 'former') return false;
+          return true;
+        });
+        setEmployeesCount(activeEmploymentUsers.length);
       }
     } catch (e) {
       console.error('Error fetching users:', e);
